@@ -1,0 +1,30 @@
+body {
+  margin: 0;
+  background-color: #FFF9F2;
+  color: #725765;
+  font-family: sans-serif;
+}
+
+.welcome {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-card {
+  background-color: #FFFFFF;
+  border: 3px dashed #F6C9D5;
+  border-radius: 24px;
+  padding: 40px 56px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(114, 87, 101, 0.12);
+}
+
+.welcome-card h1 {
+  margin: 0 0 8px;
+}
+
+.welcome-card p {
+  margin: 0;
+}

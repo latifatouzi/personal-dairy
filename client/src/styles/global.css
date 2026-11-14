@@ -1,0 +1,90 @@
+@import './variables.css';
+
+/* ----- Reset : on repart d'une base propre ----- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--soft-brown);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+/* ----- Conteneur centré ----- */
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+}
+
+/* ----- Texte manuscrit ----- */
+.handwritten {
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+}
+
+/* ----- Carte ----- */
+.card {
+  background-color: var(--white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-4);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* ----- Boutons ----- */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.btn-primary {
+  background-color: var(--baby-pink);
+  color: var(--soft-brown);
+}
+
+.btn-secondary {
+  background-color: var(--lavender);
+  color: var(--soft-brown);
+}
+
+/* ----- Responsive : petits écrans ----- */
+@media (max-width: 600px) {
+  .card {
+    padding: var(--space-3);
+  }
+}

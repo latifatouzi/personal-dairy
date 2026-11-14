@@ -1,0 +1,38 @@
+/* ===== LIFE ARCHIVE : DESIGN SYSTEM ===== */
+
+:root {
+  /* Couleurs */
+  --baby-pink: #F6C9D5;
+  --blush-pink: #FBE8EC;
+  --cream: #FFF9F2;
+  --lavender: #DCD2F5;
+  --peach: #F8D9C5;
+  --soft-brown: #725765;
+  --white: #FFFFFF;
+
+  /* Polices */
+  --font-title: 'Playfair Display', Georgia, serif;
+  --font-body: 'Quicksand', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+
+  /* Arrondis */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-full: 999px;
+
+  /* Ombres douces */
+  --shadow-soft: 0 6px 18px rgba(114, 87, 101, 0.10);
+  --shadow-hover: 0 12px 28px rgba(114, 87, 101, 0.18);
+
+  /* Espacements */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+
+  /* Animations */
+  --transition: 0.25s ease;
+}

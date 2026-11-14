@@ -1,0 +1,20 @@
+# Dépendances (lourdes, se réinstallent avec npm install)
+node_modules/
+
+# Secrets : ne JAMAIS mettre sur Git/GitHub
+.env
+
+# Base de données SQLite (contient les données privées des utilisateurs)
+*.db
+*.db-wal
+*.db-shm
+
+# Photos envoyées par les utilisateurs
+server/uploads/
+
+# Fichiers générés par le build
+dist/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
