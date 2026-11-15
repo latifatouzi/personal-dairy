@@ -1,6 +1,7 @@
 @import './variables.css';
 @import './variables.css';
 @import './layout.css';
+@import './components.css';
 
 /* ----- Reset : on repart d'une base propre ----- */
 *,
