@@ -1,0 +1,139 @@
+/* ===== STRUCTURE GÉNÉRALE ===== */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.layout-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+/* ===== EN-TÊTE DE PAGE ===== */
+.page-header {
+  margin-bottom: var(--space-4);
+}
+
+.page-header h1 {
+  margin-bottom: var(--space-1);
+}
+
+.page-header p {
+  margin: 0;
+}
+
+/* ===== NAVBAR (ordinateur) ===== */
+.navbar {
+  width: 250px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  background-color: var(--blush-pink);
+  border-right: 3px dashed var(--baby-pink);
+}
+
+.navbar-logo {
+  text-align: center;
+}
+
+.navbar-logo-title {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.navbar-logo-sub {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.navbar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.navbar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-full);
+  color: var(--soft-brown);
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color var(--transition), transform var(--transition);
+}
+
+.navbar-link:hover {
+  background-color: var(--white);
+  transform: translateX(4px);
+}
+
+.navbar-link.active {
+  background-color: var(--baby-pink);
+  font-weight: 700;
+}
+
+/* ===== TÉLÉPHONE ET PETITE TABLETTE : barre en bas ===== */
+@media (max-width: 800px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .layout-content {
+    padding: var(--space-4) var(--space-3) 110px;
+  }
+
+  .navbar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    padding: var(--space-2);
+    flex-direction: row;
+    border-right: none;
+    border-top: 3px dashed var(--baby-pink);
+    z-index: 10;
+  }
+
+  .navbar-logo {
+    display: none;
+  }
+
+  .navbar-list {
+    flex-direction: row;
+    width: 100%;
+    gap: 2px;
+    overflow-x: auto;
+    justify-content: space-between;
+  }
+
+  .navbar-link {
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    font-size: 0.65rem;
+    white-space: nowrap;
+  }
+
+  .navbar-link:hover {
+    transform: none;
+  }
+}
