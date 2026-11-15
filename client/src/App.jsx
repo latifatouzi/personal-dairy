@@ -10,6 +10,7 @@ import Letters from './pages/Letters'
 import Stats from './pages/Stats'
 import Settings from './pages/Settings'
 import DiaryEditor from './pages/DiaryEditor'
+import DiaryEntryView from './pages/DiaryEntryView'
 
 function App() {
   return (
@@ -18,7 +19,10 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/diary" element={<Diary />} />
         <Route path="/diary" element={<Diary />} />
+        <Route path="/diary" element={<Diary />} />
         <Route path="/diary/new" element={<DiaryEditor />} />
+        <Route path="/diary/:id" element={<DiaryEntryView />} />
+        <Route path="/diary/:id/edit" element={<DiaryEditor />} />
         <Route path="/moods" element={<Moods />} />
         <Route path="/memories" element={<MemoryBox />} />
         <Route path="/calendar" element={<Calendar />} />

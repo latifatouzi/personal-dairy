@@ -160,7 +160,11 @@ function Calendar() {
                 return (
                   <li key={entry.id} className="day-entry">
                     <div className="day-entry-top">
-                      <h3>{entry.title}</h3>
+                      <h3>
+  <Link to={`/diary/${entry.id}`} className="plain-link">
+    {entry.title}
+  </Link>
+</h3>
                       {entry.isDraft && <span className="badge badge-draft">Draft</span>}
                     </div>
                     <p>{entry.excerpt}</p>
