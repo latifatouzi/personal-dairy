@@ -2,7 +2,7 @@ const USERNAME_REGEX = /^[a-z0-9_]{3,20}$/
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Un champ qui n'est pas du texte (nombre, objet, tableau...) est traité comme vide
-function asText(value) {
+export function asText(value) {
   return typeof value === 'string' ? value : ''
 }
 

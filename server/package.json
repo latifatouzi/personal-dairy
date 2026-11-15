@@ -8,7 +8,8 @@
     "start": "node src/app.js",
     "db:check": "node src/db/check.js",
     "db:test": "node src/db/test-constraints.js",
-    "test:auth": "node src/tests/auth-flow.js"
+    "test:auth": "node src/tests/auth-flow.js",
+    "test:entries": "node src/tests/entries-flow.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
