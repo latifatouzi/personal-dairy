@@ -36,3 +36,29 @@
   /* Animations */
   --transition: 0.25s ease;
 }
+/* ===== THÈMES ===== */
+/* Le thème "pink" est celui défini plus haut dans :root */
+
+:root[data-theme='lavender'] {
+  --baby-pink: #D4C8F2;
+  --blush-pink: #EEE9FB;
+  --cream: #FAF8FF;
+  --lavender: #F6C9D5;
+  --peach: #F8D9C5;
+}
+
+:root[data-theme='peach'] {
+  --baby-pink: #F5C6A5;
+  --blush-pink: #FCEADF;
+  --cream: #FFFAF3;
+  --lavender: #DCD2F5;
+  --peach: #F6C9D5;
+}
+
+:root[data-theme='mint'] {
+  --baby-pink: #BFE3D4;
+  --blush-pink: #E6F4EE;
+  --cream: #F7FCF9;
+  --lavender: #DCD2F5;
+  --peach: #F8E6C5;
+}

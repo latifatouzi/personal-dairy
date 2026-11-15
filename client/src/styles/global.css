@@ -10,6 +10,7 @@
 @import './memories.css';
 @import './letters.css';
 @import './stats.css';
+@import './settings.css';
 
 /* ----- Reset : on repart d'une base propre ----- */
 *,

@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './styles/global.css'
 import App from './App.jsx'
+import { getSavedTheme, applyTheme } from './utils/theme'
+
+// On applique le thème enregistré avant le premier affichage
+applyTheme(getSavedTheme())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
