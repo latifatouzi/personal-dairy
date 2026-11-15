@@ -1,20 +1,27 @@
 import express from 'express'
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
+import { env } from './config/env.js'
 import { initDatabase } from './db/init.js'
+import authRoutes from './routes/auth.js'
+
 initDatabase()
+
 const app = express()
 
-const PORT = process.env.PORT || 5000
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
+app.disable('x-powered-by')
 
 // ----- Middlewares : ils s'exécutent sur CHAQUE requête, dans l'ordre -----
-app.use(cors({ origin: CLIENT_URL }))
+app.use(cors({ origin: env.clientUrl, credentials: true }))
 app.use(express.json())
+app.use(cookieParser())
 
 // ----- Routes -----
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Life Archive API is awake 🎀' })
 })
+
+app.use('/api/auth', authRoutes)
 
 // ----- Route inconnue -----
 app.use((req, res) => {
@@ -27,6 +34,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong' })
 })
 
-app.listen(PORT, () => {
-  console.log(`Life Archive API running on http://localhost:${PORT}`)
+app.listen(env.port, () => {
+  console.log(`Life Archive API running on http://localhost:${env.port}`)
 })

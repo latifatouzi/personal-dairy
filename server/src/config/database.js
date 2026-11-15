@@ -10,7 +10,6 @@ const db = new Database(DB_PATH)
 // Ce réglage est propre à chaque connexion : il faut donc l'activer ici.
 db.pragma('foreign_keys = ON')
 
-// Mode WAL : lectures et écritures plus fluides
-db.pragma('journal_mode = WAL')
+
 
 export default db
