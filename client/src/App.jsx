@@ -9,6 +9,7 @@ import Calendar from './pages/Calendar'
 import Letters from './pages/Letters'
 import Stats from './pages/Stats'
 import Settings from './pages/Settings'
+import DiaryEditor from './pages/DiaryEditor'
 
 function App() {
   return (
@@ -16,6 +17,8 @@ function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/diary" element={<Diary />} />
+        <Route path="/diary" element={<Diary />} />
+        <Route path="/diary/new" element={<DiaryEditor />} />
         <Route path="/moods" element={<Moods />} />
         <Route path="/memories" element={<MemoryBox />} />
         <Route path="/calendar" element={<Calendar />} />
