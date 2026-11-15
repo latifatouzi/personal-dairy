@@ -30,3 +30,24 @@ export function daysAgoISO(n) {
   date.setDate(date.getDate() - n)
   return toISO(date.getFullYear(), date.getMonth(), date.getDate())
 }
+// Date dans N jours (1 = demain)
+export function inDaysISO(n) {
+  return daysAgoISO(-n)
+}
+
+// Date dans N mois, sans déborder (31 janvier + 1 mois = 28 février, pas 3 mars)
+export function inMonthsISO(n) {
+  const now = new Date()
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + n + 1, 0).getDate()
+  const target = new Date(
+    now.getFullYear(),
+    now.getMonth() + n,
+    Math.min(now.getDate(), lastDay)
+  )
+  return toISO(target.getFullYear(), target.getMonth(), target.getDate())
+}
+
+// Nombre de jours entre deux dates "AAAA-MM-JJ"
+export function daysUntil(targetISO, fromISO) {
+  return Math.round((parseDate(targetISO) - parseDate(fromISO)) / 86400000)
+}

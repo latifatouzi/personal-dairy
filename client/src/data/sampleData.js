@@ -143,3 +143,37 @@ export const sampleMemoryBox = [
   { id: 5, caption: 'Study night', date: '2026-10-28', tags: ['school', 'night'], albumId: 'school', image: null },
   { id: 6, caption: 'First leaves', date: '2026-10-20', tags: ['autumn'], albumId: '', image: null },
 ]
+export const sampleLetters = [
+  {
+    id: 1,
+    title: 'To me at 21',
+    body: "Hello future Tisa,\n\nI hope you are proud of how far you have come. Remember to be kind to yourself, and to keep writing.\n\nWith love, me.",
+    writtenOn: '2026-09-10',
+    openOn: '2027-03-01',
+    openedAt: null,
+  },
+  {
+    id: 2,
+    title: 'Before the exams',
+    body: "Breathe. You studied a lot more than you think. Whatever happens, you tried your best.",
+    writtenOn: '2026-11-01',
+    openOn: '2026-12-20',
+    openedAt: null,
+  },
+  {
+    id: 3,
+    title: 'Back to school',
+    body: "New semester, new little goals:\n1. Sleep more\n2. Drink water\n3. Finish my projects early (haha)\n\nLet's see how many I kept!",
+    writtenOn: '2026-08-20',
+    openOn: '2026-11-01',
+    openedAt: null,
+  },
+  {
+    id: 4,
+    title: 'Summer wishes',
+    body: "I hope you swam in the sea, ate too much ice cream and made at least one new memory.",
+    writtenOn: '2026-06-01',
+    openOn: '2026-09-01',
+    openedAt: '2026-09-02',
+  },
+]

@@ -1,0 +1,188 @@
+/* ===== LISTE DES LETTRES ===== */
+.letter-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.letter-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-left: 8px solid var(--baby-pink);
+}
+
+.letter-card.locked {
+  background-color: var(--cream);
+  border-left-color: var(--lavender);
+}
+
+.letter-card.ready {
+  background-color: var(--blush-pink);
+  border-left-color: var(--soft-brown);
+}
+
+.letter-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  font-size: 2rem;
+  background-color: var(--white);
+  border: 2px dashed var(--baby-pink);
+  border-radius: 50%;
+}
+
+.letter-card.ready .letter-icon {
+  animation: letter-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes letter-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.letter-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.letter-info h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.2rem;
+}
+
+.letter-meta {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.letter-note {
+  margin: var(--space-1) 0 0;
+  font-size: 1.3rem;
+}
+
+.letter-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ===== FORMULAIRE ===== */
+.letter-paper {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  padding: 0 4px;
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  line-height: 32px;
+  color: var(--soft-brown);
+  background-color: var(--white);
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 31px,
+    var(--baby-pink) 31px,
+    var(--baby-pink) 32px
+  );
+  background-attachment: local;
+  border: none;
+  border-radius: var(--radius-sm);
+  outline: 2px solid transparent;
+  resize: vertical;
+  transition: outline-color var(--transition);
+}
+
+.letter-paper:focus {
+  outline-color: var(--baby-pink);
+}
+
+.letter-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.letter-presets .album-tab {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+/* ===== LECTURE ===== */
+.letter-read {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) 28px;
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  line-height: 32px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: var(--white);
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 31px,
+    var(--baby-pink) 31px,
+    var(--baby-pink) 32px
+  );
+  background-position: 0 var(--space-3);
+  border-left: 3px solid var(--baby-pink);
+  border-radius: var(--radius-sm);
+}
+
+/* ===== SCEAU ===== */
+.letter-seal {
+  text-align: center;
+  padding: var(--space-3) 0;
+}
+
+.seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  margin: 0 auto var(--space-3);
+  font-size: 3rem;
+  background-color: var(--baby-pink);
+  border: 4px solid var(--soft-brown);
+  border-radius: 50%;
+  box-shadow: var(--shadow-soft);
+}
+
+.letter-seal .handwritten {
+  margin-bottom: var(--space-3);
+}
+
+.modal textarea {
+  max-width: 100%;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .letter-card {
+    flex-wrap: wrap;
+  }
+
+  .letter-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 1.6rem;
+  }
+
+  .letter-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-card.ready .letter-icon {
+    animation: none;
+  }
+}
