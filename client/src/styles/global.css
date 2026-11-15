@@ -2,6 +2,7 @@
 @import './variables.css';
 @import './layout.css';
 @import './components.css';
+@import './dashboard.css';
 
 /* ----- Reset : on repart d'une base propre ----- */
 *,

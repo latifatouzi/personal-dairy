@@ -1,0 +1,217 @@
+/* ===== CARTE DE BIENVENUE ===== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-5) var(--space-5);
+  background: linear-gradient(135deg, var(--blush-pink) 0%, var(--lavender) 100%);
+  border: 3px dashed var(--baby-pink);
+  border-radius: var(--radius-lg);
+}
+
+.hero-date {
+  margin: 0 0 var(--space-1);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.hero h1 {
+  font-size: 2.4rem;
+}
+
+.hero-subtitle {
+  font-size: 1.6rem;
+  margin-bottom: var(--space-3);
+}
+
+.hero-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 150px;
+  height: 120px;
+}
+
+.hero-bow {
+  position: absolute;
+  top: 20px;
+  left: 15px;
+  animation: float 4s ease-in-out infinite;
+}
+
+.sticker {
+  position: absolute;
+  font-size: 1.6rem;
+  animation: float 5s ease-in-out infinite;
+}
+
+.sticker-1 { top: 0; right: 10px; animation-delay: 0.5s; }
+.sticker-2 { bottom: 5px; left: 0; animation-delay: 1.2s; }
+.sticker-3 { bottom: 10px; right: 0; animation-delay: 2s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ===== BOUTON LIEN ===== */
+.btn-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* ===== GRILLE DU DASHBOARD ===== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.dashboard-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.section-link {
+  color: var(--soft-brown);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* ===== CITATION DU JOUR ===== */
+.quote-card {
+  background-color: var(--peach);
+  text-align: center;
+}
+
+.quote-label {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.quote-text {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-style: italic;
+}
+
+/* ===== HUMEUR DU JOUR ===== */
+.mood-result {
+  margin: var(--space-3) 0 0;
+}
+
+/* ===== SOUVENIRS RÉCENTS ===== */
+.memories-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+/* ===== STREAK ===== */
+.streak-card {
+  text-align: center;
+  background-color: var(--lavender);
+}
+
+.streak-number {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.streak-card p {
+  margin: var(--space-1) 0 0;
+}
+
+/* ===== MINI CALENDRIER ===== */
+.mini-calendar-title {
+  margin-bottom: var(--space-3);
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.mini-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.mini-calendar-weekday {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.mini-calendar-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  font-size: 0.85rem;
+  border-radius: 50%;
+}
+
+.mini-calendar-day.has-entry {
+  background-color: var(--mood-color);
+  font-size: 1.05rem;
+}
+
+.mini-calendar-day.is-today {
+  outline: 2px solid var(--soft-brown);
+  outline-offset: 1px;
+  font-weight: 700;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1000px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: var(--space-4);
+  }
+
+  .hero h1 {
+    font-size: 1.9rem;
+  }
+}
+
+/* Respecte les personnes qui préfèrent moins d'animations */
+@media (prefers-reduced-motion: reduce) {
+  .hero-bow,
+  .sticker {
+    animation: none;
+  }
+}
