@@ -24,3 +24,9 @@ export function toISO(year, monthIndex, day) {
   const dayText = String(day).padStart(2, '0')
   return `${year}-${month}-${dayText}`
 }
+// Date d'il y a N jours au format "2026-11-15" (0 = aujourd'hui)
+export function daysAgoISO(n) {
+  const date = new Date()
+  date.setDate(date.getDate() - n)
+  return toISO(date.getFullYear(), date.getMonth(), date.getDate())
+}

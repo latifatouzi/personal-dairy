@@ -108,3 +108,38 @@ export const sampleEntries = [
 ]
 
 export const sampleStreak = 3
+// Une ligne par jour : { date, mood, note }
+export const sampleMoodLog = [
+  { date: '2026-10-18', mood: 'calm', note: '' },
+  { date: '2026-10-20', mood: 'tired', note: 'Too many deadlines.' },
+  { date: '2026-10-21', mood: 'anxious', note: '' },
+  { date: '2026-10-23', mood: 'sad', note: '' },
+  { date: '2026-10-24', mood: 'calm', note: 'Long walk helped.' },
+  { date: '2026-10-26', mood: 'happy', note: '' },
+  { date: '2026-10-27', mood: 'excited', note: '' },
+  { date: '2026-10-29', mood: 'anxious', note: '' },
+  { date: '2026-10-30', mood: 'tired', note: '' },
+  { date: '2026-11-01', mood: 'calm', note: '' },
+  { date: '2026-11-02', mood: 'happy', note: 'Fresh start.' },
+  { date: '2026-11-05', mood: 'calm', note: '' },
+  { date: '2026-11-08', mood: 'loved', note: 'Mum\'s little note.' },
+  { date: '2026-11-09', mood: 'excited', note: 'Presentation day!' },
+  { date: '2026-11-12', mood: 'grateful', note: '' },
+  { date: '2026-11-13', mood: 'happy', note: 'Coffee with the girls.' },
+  { date: '2026-11-14', mood: 'tired', note: '' },
+]
+export const sampleAlbums = [
+  { id: 'autumn', name: 'Autumn 2026', emoji: '🍂' },
+  { id: 'friends', name: 'Friends', emoji: '💕' },
+  { id: 'school', name: 'School', emoji: '🎓' },
+]
+
+// image: null affiche un 📷 à la place de la photo
+export const sampleMemoryBox = [
+  { id: 1, caption: 'Sunny walk', date: '2026-11-12', tags: ['walk', 'sun'], albumId: 'autumn', image: null },
+  { id: 2, caption: 'Coffee with the girls', date: '2026-11-13', tags: ['friends', 'coffee'], albumId: 'friends', image: null },
+  { id: 3, caption: 'Project day', date: '2026-11-09', tags: ['school'], albumId: 'school', image: null },
+  { id: 4, caption: 'Shells from the sea', date: '2026-11-05', tags: ['sea'], albumId: 'autumn', image: null },
+  { id: 5, caption: 'Study night', date: '2026-10-28', tags: ['school', 'night'], albumId: 'school', image: null },
+  { id: 6, caption: 'First leaves', date: '2026-10-20', tags: ['autumn'], albumId: '', image: null },
+]

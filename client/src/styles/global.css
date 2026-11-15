@@ -6,6 +6,8 @@
 @import './diary.css';
 @import './editor.css';
 @import './calendar.css';
+@import './mood.css';
+@import './memories.css';
 
 /* ----- Reset : on repart d'une base propre ----- */
 *,
