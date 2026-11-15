@@ -3,6 +3,7 @@
 @import './layout.css';
 @import './components.css';
 @import './dashboard.css';
+@import './diary.css';
 
 /* ----- Reset : on repart d'une base propre ----- */
 *,
