@@ -1,0 +1,79 @@
+/* ===== CARTES DE CHIFFRES ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.stat-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background-color: var(--baby-pink);
+  border-radius: 50%;
+}
+
+.stat-card:nth-child(2) .stat-icon { background-color: var(--lavender); }
+.stat-card:nth-child(3) .stat-icon { background-color: var(--peach); }
+.stat-card:nth-child(4) .stat-icon { background-color: var(--lavender); }
+.stat-card:nth-child(5) .stat-icon { background-color: var(--peach); }
+.stat-card:nth-child(6) .stat-icon { background-color: var(--baby-pink); }
+
+.stat-card p {
+  margin: 0;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.stat-value {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-hint {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* ===== GRAPHIQUES ===== */
+.stats-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.chart-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-soft);
+}
+
+.chart-sub {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1000px) {
+  .stats-charts {
+    grid-template-columns: 1fr;
+  }
+}
