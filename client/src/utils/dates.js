@@ -18,3 +18,9 @@ export function todayISO() {
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+// Fabrique "2026-11-05" à partir de l'année, du mois (0 = janvier) et du jour
+export function toISO(year, monthIndex, day) {
+  const month = String(monthIndex + 1).padStart(2, '0')
+  const dayText = String(day).padStart(2, '0')
+  return `${year}-${month}-${dayText}`
+}

@@ -1,0 +1,225 @@
+/* ===== DISPOSITION ===== */
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.calendar-card:hover,
+.day-panel:hover {
+  transform: none;
+  box-shadow: var(--shadow-soft);
+}
+
+/* ===== NAVIGATION DU MOIS ===== */
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.calendar-nav-title {
+  text-align: center;
+}
+
+.calendar-nav-title h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.calendar-nav-title p {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.icon-btn {
+  display: flex;
+  padding: 10px;
+  color: var(--soft-brown);
+  background-color: var(--blush-pink);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--transition), transform var(--transition);
+}
+
+.icon-btn:hover {
+  background-color: var(--baby-pink);
+  transform: scale(1.08);
+}
+
+/* ===== GRILLE ===== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.calendar-weekday {
+  padding-bottom: var(--space-1);
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  font-family: var(--font-body);
+  color: var(--soft-brown);
+  background-color: var(--cream);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.calendar-day:hover {
+  transform: translateY(-3px);
+  border-color: var(--baby-pink);
+}
+
+.calendar-day.has-entry {
+  background-color: var(--mood-color, var(--blush-pink));
+}
+
+.calendar-day.is-today .calendar-day-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  color: var(--white);
+  background-color: var(--soft-brown);
+  border-radius: 50%;
+}
+
+.calendar-day.is-selected {
+  border-color: var(--soft-brown);
+  box-shadow: var(--shadow-soft);
+}
+
+.calendar-day-number {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.calendar-day-mood {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.calendar-day-count {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.today-btn {
+  display: block;
+  margin: var(--space-4) auto 0;
+}
+
+/* ===== PANNEAU DU JOUR ===== */
+.day-panel-label {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.day-panel h2 {
+  margin-bottom: var(--space-3);
+  font-size: 1.4rem;
+}
+
+.day-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.day-entry {
+  padding: var(--space-3);
+  background-color: var(--blush-pink);
+  border-left: 6px solid var(--baby-pink);
+  border-radius: var(--radius-sm);
+}
+
+.day-entry-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.day-entry h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.day-entry p {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: 0.95rem;
+}
+
+.day-panel .empty-state {
+  margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+}
+
+.day-panel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1000px) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day-number {
+    font-size: 0.8rem;
+  }
+
+  .calendar-day-mood {
+    font-size: 1rem;
+  }
+
+  .calendar-weekday {
+    font-size: 0.65rem;
+  }
+
+  .calendar-nav-title h2 {
+    font-size: 1.25rem;
+  }
+}
