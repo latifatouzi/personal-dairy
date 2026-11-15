@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
-
+import { initDatabase } from './db/init.js'
+initDatabase()
 const app = express()
 
 const PORT = process.env.PORT || 5000
