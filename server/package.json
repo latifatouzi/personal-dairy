@@ -9,7 +9,9 @@
     "db:check": "node src/db/check.js",
     "db:test": "node src/db/test-constraints.js",
     "test:auth": "node src/tests/auth-flow.js",
-    "test:entries": "node src/tests/entries-flow.js"
+    "test:entries": "node src/tests/entries-flow.js",
+    "test:moods": "node --env-file=.env src/tests/moods-flow.js",
+    "test:letters": "node --env-file=.env src/tests/letters-flow.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
