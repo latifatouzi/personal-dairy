@@ -11,7 +11,9 @@
     "test:auth": "node src/tests/auth-flow.js",
     "test:entries": "node src/tests/entries-flow.js",
     "test:moods": "node --env-file=.env src/tests/moods-flow.js",
-    "test:letters": "node --env-file=.env src/tests/letters-flow.js"
+    "test:letters": "node --env-file=.env src/tests/letters-flow.js",
+    "test:memories": "node --env-file=.env src/tests/memories-flow.js",
+    "dev:once": "node --env-file=.env src/app.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -19,6 +21,7 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
   }
 }

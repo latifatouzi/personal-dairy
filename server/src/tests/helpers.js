@@ -59,3 +59,26 @@ export async function registerUser(username, password) {
 
   return { id: res.data?.user?.id, cookie: cookieFrom(res) }
 }
+// Envoie un formulaire multipart (photo + champs), comme le ferait un navigateur
+export async function callForm(path, { method = 'POST', form, cookie } = {}) {
+  const headers = {}
+  if (cookie) headers.Cookie = cookie
+
+  const res = await fetch(BASE + path, { method, headers, body: form })
+
+  const text = await res.text()
+  let data = null
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    // réponse qui n'est pas du JSON : on garde null
+  }
+
+  return { status: res.status, data }
+}
+
+// Télécharge une réponse binaire (une photo) avec ses en-têtes
+export async function fetchBytes(path, { cookie } = {}) {
+  const res = await fetch(BASE + path, { headers: cookie ? { Cookie: cookie } : {} })
+  return { status: res.status, headers: res.headers, buffer: Buffer.from(await res.arrayBuffer()) }
+}

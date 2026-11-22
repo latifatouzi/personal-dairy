@@ -22,7 +22,7 @@ export function isRealDate(iso) {
 }
 
 // Même nettoyage que le composant TagInput de React : minuscules, sans #, sans doublon
-function cleanTags(value, errors) {
+export function cleanTags(value, errors) {
   if (value === undefined) return []
 
   if (!Array.isArray(value)) {
