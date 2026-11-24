@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { useAuth } from '../context/auth-context'
 import {
   UserRound,
   Palette,
@@ -45,13 +46,14 @@ function SettingsSection({ icon: Icon, title, description, children }) {
 
 /* ---------- Profil ---------- */
 function ProfileSection() {
+  const { user } = useAuth()
   const fileInput = useRef(null)
 
-  const [profile, setProfile] = useState({
-    displayName: 'Tisa',
-    username: 'tisa',
-    email: 'tisa@example.com',
-    bio: '',
+    const [profile, setProfile] = useState({
+    displayName: user.displayName,
+    username: user.username,
+    email: user.email,
+    bio: user.bio,
   })
   const [avatar, setAvatar] = useState(null)
   const [errors, setErrors] = useState({})
@@ -424,13 +426,23 @@ function DataSection() {
 
 /* ---------- Déconnexion ---------- */
 function LogoutSection() {
+  const { logout } = useAuth()
   const [asking, setAsking] = useState(false)
-  const [notice, setNotice] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  function confirmLogout() {
-    // Phase 4 : on supprimera ici le jeton de connexion, puis on ira vers /login
-    setAsking(false)
-    setNotice(true)
+  async function confirmLogout() {
+    setBusy(true)
+    setError('')
+
+    try {
+      await logout()
+      // Rien d'autre : ProtectedRoute voit qu'on n'est plus connectée et nous envoie vers /login
+    } catch (err) {
+      setError(err.message)
+      setAsking(false)
+      setBusy(false)
+    }
   }
 
   return (
@@ -445,12 +457,7 @@ function LogoutSection() {
         </button>
       </div>
 
-      {notice && (
-        <p className="settings-notice">
-          This is a preview: there is no account yet, so nothing was closed. Real logout comes
-          with the backend.
-        </p>
-      )}
+      {error && <p className="settings-notice">{error}</p>}
 
       {asking && (
         <Modal title="Log out?" onClose={() => setAsking(false)}>
@@ -459,8 +466,8 @@ function LogoutSection() {
             <button type="button" className="btn btn-link-ghost" onClick={() => setAsking(false)}>
               Stay
             </button>
-            <button type="button" className="btn btn-primary" onClick={confirmLogout}>
-              Log out
+            <button type="button" className="btn btn-primary" onClick={confirmLogout} disabled={busy}>
+              {busy ? 'Logging out...' : 'Log out'}
             </button>
           </div>
         </Modal>

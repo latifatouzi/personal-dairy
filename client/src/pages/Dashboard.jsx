@@ -8,9 +8,7 @@ import MiniCalendar from '../components/MiniCalendar'
 import { getMood } from '../data/moods'
 import { getQuoteOfTheDay } from '../data/quotes'
 import { sampleMoodDays, sampleMemories, sampleStreak } from '../data/sampleData'
-
-// Temporaire : plus tard, le nom viendra de l'utilisateur connecté
-const USER_NAME = 'Tisa'
+import { useAuth } from '../context/auth-context'
 
 function getGreeting(hour) {
   if (hour < 12) return 'Good morning'
@@ -19,6 +17,7 @@ function getGreeting(hour) {
 }
 
 function Dashboard() {
+  const { user } = useAuth()
   const [todayMood, setTodayMood] = useState(null)
 
   const now = new Date()
@@ -39,7 +38,7 @@ function Dashboard() {
         <div>
           <p className="hero-date">{dateText}</p>
           <h1>
-            {getGreeting(now.getHours())}, {USER_NAME}!
+            {getGreeting(now.getHours())}, {user.displayName}!
           </h1>
           <p className="handwritten hero-subtitle">what will you remember today?</p>
           <Link to="/diary" className="btn btn-primary btn-link">
