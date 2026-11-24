@@ -1,9 +1,18 @@
+import { useState } from 'react'
+
 function Polaroid({ image, caption, date, tilt = 0 }) {
+  const [broken, setBroken] = useState(false)
+
   return (
     <figure className="polaroid" style={{ '--tilt': `${tilt}deg` }}>
       <div className="polaroid-photo">
-        {image ? (
-          <img src={image} alt={caption || 'Memory'} />
+        {image && !broken ? (
+          <img
+            src={image}
+            alt={caption || 'Memory'}
+            loading="lazy"
+            onError={() => setBroken(true)}
+          />
         ) : (
           <span className="polaroid-placeholder">📷</span>
         )}
