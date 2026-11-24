@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import EmptyState from '../components/EmptyState'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import { getMood } from '../data/moods'
-import { sampleEntries } from '../data/sampleData'
+import { api } from '../services/api'
+import { useAsync } from '../hooks/useAsync'
 import { todayISO, toISO, formatLong } from '../utils/dates'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -30,7 +33,11 @@ function Calendar() {
   })
   const [selected, setSelected] = useState(today)
 
-  const entriesByDate = groupByDate(sampleEntries)
+  // Toutes les entrées en une fois : changer de mois ne demande aucune nouvelle requête
+  const { data, status, error, reload } = useAsync(() => api.get('/entries'), [])
+
+  const entries = data?.entries ?? []
+  const entriesByDate = groupByDate(entries)
 
   // ----- Calcul de la grille du mois affiché -----
   const { year, month } = view
@@ -47,9 +54,7 @@ function Calendar() {
   ]
 
   const monthPrefix = toISO(year, month, 1).slice(0, 7)
-  const entriesThisMonth = sampleEntries.filter((entry) =>
-    entry.date.startsWith(monthPrefix)
-  ).length
+  const entriesThisMonth = entries.filter((entry) => entry.date.startsWith(monthPrefix)).length
 
   const selectedEntries = entriesByDate[selected] || []
 
@@ -65,10 +70,14 @@ function Calendar() {
     setSelected(today)
   }
 
-  return (
-    <>
-      <PageHeader title="My Calendar" subtitle="every day tells a story..." />
+  let body
 
+  if (status === 'error') {
+    body = <ErrorState error={error} onRetry={reload} />
+  } else if (data === null) {
+    body = <LoadingState text="Flipping through the days... 📅" />
+  } else {
+    body = (
       <div className="calendar-layout">
         {/* ----- Le calendrier ----- */}
         <section className="card calendar-card">
@@ -161,10 +170,10 @@ function Calendar() {
                   <li key={entry.id} className="day-entry">
                     <div className="day-entry-top">
                       <h3>
-  <Link to={`/diary/${entry.id}`} className="plain-link">
-    {entry.title}
-  </Link>
-</h3>
+                        <Link to={`/diary/${entry.id}`} className="plain-link">
+                          {entry.title}
+                        </Link>
+                      </h3>
                       {entry.isDraft && <span className="badge badge-draft">Draft</span>}
                     </div>
                     <p>{entry.excerpt}</p>
@@ -193,6 +202,13 @@ function Calendar() {
           </Link>
         </aside>
       </div>
+    )
+  }
+
+  return (
+    <>
+      <PageHeader title="My Calendar" subtitle="every day tells a story..." />
+      {body}
     </>
   )
 }
