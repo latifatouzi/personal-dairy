@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal from './Modal'
-import { todayISO, inDaysISO, inMonthsISO } from '../utils/dates'
+import { api } from '../services/api'
+import { inDaysISO, inMonthsISO } from '../utils/dates'
 
 const BODY_MAX = 5000
 
@@ -10,16 +11,19 @@ const PRESETS = [
   { label: '1 year', months: 12 },
 ]
 
-function LetterFormModal({ onSave, onClose }) {
+function LetterFormModal({ onCreated, onClose }) {
   const tomorrow = inDaysISO(1)
 
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [openOn, setOpenOn] = useState(inMonthsISO(1))
   const [errors, setErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (busy) return
 
     const newErrors = {}
     if (!body.trim()) newErrors.body = 'Write a few words to your future self.'
@@ -27,21 +31,31 @@ function LetterFormModal({ onSave, onClose }) {
     else if (openOn < tomorrow) newErrors.openOn = 'Choose a date in the future.'
 
     setErrors(newErrors)
+    setFormError('')
     if (Object.keys(newErrors).length > 0) return
 
-    onSave({
-      id: Date.now(),
-      title: title.trim() || 'A letter to future me',
-      body: body.trim(),
-      writtenOn: todayISO(),
-      openOn,
-      openedAt: null,
-    })
+    setBusy(true)
+
+    try {
+      await api.post('/letters', { title: title.trim(), body, openOn })
+      onCreated()
+    } catch (error) {
+      const fields = error.fields ?? {}
+      setErrors(fields)
+      setFormError(Object.keys(fields).length > 0 ? '' : error.message)
+      setBusy(false)
+    }
   }
 
   return (
-    <Modal title="Letter to future me" onClose={onClose}>
+    <Modal title="Letter to future me" onClose={busy ? () => {} : onClose}>
       <form onSubmit={handleSubmit} noValidate>
+        {formError && (
+          <p className="auth-error" role="alert">
+            {formError}
+          </p>
+        )}
+
         <div className="field">
           <label htmlFor="letter-title">Title (optional)</label>
           <input
@@ -52,6 +66,7 @@ function LetterFormModal({ onSave, onClose }) {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
+          {errors.title && <p className="field-error">{errors.title}</p>}
         </div>
 
         <div className="field">
@@ -100,11 +115,11 @@ function LetterFormModal({ onSave, onClose }) {
         </div>
 
         <div className="editor-actions">
-          <button type="button" className="btn btn-link-ghost" onClick={onClose}>
+          <button type="button" className="btn btn-link-ghost" onClick={onClose} disabled={busy}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary">
-            Seal the letter 💌
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? 'Sealing...' : 'Seal the letter 💌'}
           </button>
         </div>
       </form>

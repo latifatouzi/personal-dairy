@@ -4,9 +4,13 @@ import { Search, Plus, ArrowDownUp } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import EntryCard from '../components/EntryCard'
 import EmptyState from '../components/EmptyState'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import { MOODS } from '../data/moods'
 import { CATEGORIES } from '../data/categories'
-import { sampleEntries } from '../data/sampleData'
+import { api } from '../services/api'
+import { useAsync } from '../hooks/useAsync'
+import { useDebounce } from '../hooks/useDebounce'
 
 function Diary() {
   const [search, setSearch] = useState('')
@@ -14,27 +18,24 @@ function Diary() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [newestFirst, setNewestFirst] = useState(true)
 
-  const query = search.trim().toLowerCase()
+  // Ce qu'on envoie vraiment au serveur ('' = pas de filtre)
+  const debouncedSearch = useDebounce(search.trim())
+  const mood = moodFilter === 'all' ? '' : moodFilter
+  const category = categoryFilter === 'all' ? '' : categoryFilter
 
-  const visibleEntries = sampleEntries
-    .filter((entry) => {
-      const matchesSearch =
-        query === '' ||
-        entry.title.toLowerCase().includes(query) ||
-        entry.excerpt.toLowerCase().includes(query) ||
-        entry.tags.some((tag) => tag.toLowerCase().includes(query))
+  const { data, status, error, reload } = useAsync(
+    () =>
+      api.get('/entries', {
+        search: debouncedSearch,
+        mood,
+        category,
+        order: newestFirst ? 'desc' : 'asc',
+      }),
+    [debouncedSearch, mood, category, newestFirst]
+  )
 
-      const matchesMood = moodFilter === 'all' || entry.mood === moodFilter
-      const matchesCategory =
-        categoryFilter === 'all' || entry.category === categoryFilter
-
-      return matchesSearch && matchesMood && matchesCategory
-    })
-    .sort((a, b) =>
-      newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
-    )
-
-  const hasFilters = query !== '' || moodFilter !== 'all' || categoryFilter !== 'all'
+  const entries = data?.entries ?? []
+  const hasFilters = debouncedSearch !== '' || mood !== '' || category !== ''
 
   function clearFilters() {
     setSearch('')
@@ -44,15 +45,21 @@ function Diary() {
 
   let content
 
-  if (sampleEntries.length === 0) {
+  if (status === 'error') {
+    content = <ErrorState error={error} onRetry={reload} />
+  } else if (data === null) {
+    content = <LoadingState />
+  } else if (entries.length === 0 && !hasFilters) {
     content = (
       <EmptyState
         emoji="📖"
         title="Your diary is empty"
         text="Every story starts with a first page. Write your very first entry!"
+        actionLabel="Write my first entry"
+        onAction={() => window.location.assign('/diary/new')}
       />
     )
-  } else if (visibleEntries.length === 0) {
+  } else if (entries.length === 0) {
     content = (
       <EmptyState
         emoji="🔍"
@@ -64,8 +71,8 @@ function Diary() {
     )
   } else {
     content = (
-      <div className="entry-list">
-        {visibleEntries.map((entry) => (
+      <div className={status === 'loading' ? 'entry-list is-refreshing' : 'entry-list'}>
+        {entries.map((entry) => (
           <EntryCard key={entry.id} entry={entry} />
         ))}
       </div>
@@ -87,6 +94,7 @@ function Diary() {
           <input
             type="search"
             placeholder="Search your memories..."
+            maxLength={100}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -94,9 +102,9 @@ function Diary() {
 
         <select value={moodFilter} onChange={(event) => setMoodFilter(event.target.value)}>
           <option value="all">All moods</option>
-          {MOODS.map((mood) => (
-            <option key={mood.id} value={mood.id}>
-              {mood.emoji} {mood.label}
+          {MOODS.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.emoji} {item.label}
             </option>
           ))}
         </select>
@@ -106,9 +114,9 @@ function Diary() {
           onChange={(event) => setCategoryFilter(event.target.value)}
         >
           <option value="all">All categories</option>
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {category}
+          {CATEGORIES.map((item) => (
+            <option key={item} value={item}>
+              {item}
             </option>
           ))}
         </select>
@@ -122,10 +130,12 @@ function Diary() {
         </button>
       </section>
 
-      <p className="result-count">
-        {visibleEntries.length} {visibleEntries.length === 1 ? 'entry' : 'entries'}
-        {hasFilters && ' found'}
-      </p>
+      {data !== null && (
+        <p className="result-count">
+          {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+          {hasFilters && ' found'}
+        </p>
+      )}
 
       {content}
     </>

@@ -1,0 +1,12 @@
+.loading-state {
+  padding: var(--space-5) 0;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.8rem;
+}
+
+/* Pendant un rechargement, la liste reste visible mais atténuée */
+.is-refreshing {
+  opacity: 0.6;
+  transition: opacity var(--transition);
+}

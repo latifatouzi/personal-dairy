@@ -12,6 +12,7 @@
 @import './stats.css';
 @import './settings.css';
 @import './auth.css';
+@import './states.css';
 
 /* ----- Reset : on repart d'une base propre ----- */
 *,

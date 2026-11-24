@@ -13,39 +13,99 @@ import PageHeader from '../components/PageHeader'
 import MoodPicker from '../components/MoodPicker'
 import MiniCalendar from '../components/MiniCalendar'
 import EmptyState from '../components/EmptyState'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import { MOODS, getMood } from '../data/moods'
-import { sampleMoodLog } from '../data/sampleData'
+import { api } from '../services/api'
+import { useAsync } from '../hooks/useAsync'
 import { todayISO, daysAgoISO, parseDate } from '../utils/dates'
 
 const NOTE_MAX = 140
 
-function Moods() {
-  const today = todayISO()
+/* ---------- Le formulaire de l'humeur du jour ---------- */
+function TodayMoodForm({ today, initial, onSaved }) {
+  const [selected, setSelected] = useState(initial ? initial.mood : null)
+  const [note, setNote] = useState(initial ? initial.note : '')
+  const [saved, setSaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  const [log, setLog] = useState(sampleMoodLog)
+  async function saveMood() {
+    if (!selected || busy) return
+
+    setBusy(true)
+    setError('')
+
+    try {
+      await api.put(`/moods/${today}`, { mood: selected, note: note.trim() })
+      setSaved(true)
+      setBusy(false)
+      onSaved()
+    } catch (err) {
+      // Le serveur renvoie les erreurs par champ : on affiche la première, sinon le message général
+      setError(Object.values(err.fields ?? {})[0] ?? err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card" style={{ marginBottom: '24px' }}>
+      <div className="section-header">
+        <h2>Today's mood</h2>
+      </div>
+
+      <MoodPicker
+        value={selected}
+        onChange={(moodId) => {
+          setSelected(moodId)
+          setSaved(false)
+        }}
+      />
+
+      <div className="mood-note">
+        <label htmlFor="mood-note">A little note (optional)</label>
+        <textarea
+          id="mood-note"
+          rows={2}
+          maxLength={NOTE_MAX}
+          placeholder="What made today feel this way?"
+          value={note}
+          onChange={(event) => {
+            setNote(event.target.value)
+            setSaved(false)
+          }}
+        />
+        <span className="word-count">
+          {note.length}/{NOTE_MAX}
+        </span>
+      </div>
+
+      {error && <p className="field-error">{error}</p>}
+
+      <div className="mood-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={saveMood}
+          disabled={!selected || busy}
+        >
+          {busy ? 'Saving...' : "Save today's mood"}
+        </button>
+        {saved && (
+          <span className="saved-message handwritten">
+            <Check size={18} /> saved!
+          </span>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/* ---------- Tout le reste de la page, calculé à partir des humeurs du serveur ---------- */
+function MoodsContent({ log, today, thirtyAgo, onSaved }) {
   const todayEntry = log.find((entry) => entry.date === today)
 
-  const [selected, setSelected] = useState(todayEntry ? todayEntry.mood : null)
-  const [note, setNote] = useState(todayEntry ? todayEntry.note : '')
-  const [saved, setSaved] = useState(false)
-
-  function handleMoodChange(moodId) {
-    setSelected(moodId)
-    setSaved(false)
-  }
-
-  function saveMood() {
-    if (!selected) return
-
-    const entry = { date: today, mood: selected, note: note.trim() }
-
-    // On retire l'ancienne humeur d'aujourd'hui (s'il y en a une) puis on ajoute la nouvelle
-    setLog([...log.filter((item) => item.date !== today), entry])
-    setSaved(true)
-  }
-
-  // ----- Valeurs calculées à partir du journal -----
-  const last30 = log.filter((entry) => entry.date >= daysAgoISO(29))
+  const last30 = log.filter((entry) => entry.date >= thirtyAgo)
 
   const chartData = MOODS.map((mood) => ({
     name: `${mood.emoji} ${mood.label}`,
@@ -75,53 +135,9 @@ function Moods() {
 
   return (
     <>
-      <PageHeader title="Mood Tracker" subtitle="how are you feeling today?" />
-
-      {/* ----- Humeur du jour ----- */}
-      <section className="card" style={{ marginBottom: '24px' }}>
-        <div className="section-header">
-          <h2>Today's mood</h2>
-        </div>
-
-        <MoodPicker value={selected} onChange={handleMoodChange} />
-
-        <div className="mood-note">
-          <label htmlFor="mood-note">A little note (optional)</label>
-          <textarea
-            id="mood-note"
-            rows={2}
-            maxLength={NOTE_MAX}
-            placeholder="What made today feel this way?"
-            value={note}
-            onChange={(event) => {
-              setNote(event.target.value)
-              setSaved(false)
-            }}
-          />
-          <span className="word-count">
-            {note.length}/{NOTE_MAX}
-          </span>
-        </div>
-
-        <div className="mood-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={saveMood}
-            disabled={!selected}
-          >
-            Save today's mood
-          </button>
-          {saved && (
-            <span className="saved-message handwritten">
-              <Check size={18} /> saved!
-            </span>
-          )}
-        </div>
-      </section>
+      <TodayMoodForm key={today} today={today} initial={todayEntry} onSaved={onSaved} />
 
       <div className="dashboard-grid">
-        {/* ----- Colonne principale ----- */}
         <div className="dashboard-column">
           <section className="card">
             <div className="section-header">
@@ -206,13 +222,43 @@ function Moods() {
           </section>
         </div>
 
-        {/* ----- Colonne latérale ----- */}
         <div className="dashboard-column">
           <section className="card">
             <MiniCalendar moodDays={moodDays} />
           </section>
         </div>
       </div>
+    </>
+  )
+}
+
+/* ---------- La page : charge les humeurs puis affiche le bon état ---------- */
+function Moods() {
+  const today = todayISO()
+  const thirtyAgo = daysAgoISO(29)
+
+  // On charge le plus large des deux : les 30 derniers jours, ou depuis le 1er du mois si c'est plus ancien
+  const monthStart = `${today.slice(0, 7)}-01`
+  const from = monthStart < thirtyAgo ? monthStart : thirtyAgo
+
+  const { data, status, error, reload } = useAsync(
+    () => api.get('/moods', { from, to: today }),
+    [from, today]
+  )
+
+  let body
+  if (status === 'error') {
+    body = <ErrorState error={error} onRetry={reload} />
+  } else if (data === null) {
+    body = <LoadingState />
+  } else {
+    body = <MoodsContent log={data.moods} today={today} thirtyAgo={thirtyAgo} onSaved={reload} />
+  }
+
+  return (
+    <>
+      <PageHeader title="Mood Tracker" subtitle="how are you feeling today?" />
+      {body}
     </>
   )
 }

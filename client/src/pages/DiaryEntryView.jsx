@@ -1,39 +1,59 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Pencil, Trash2, Camera } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import EmptyState from '../components/EmptyState'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import Modal from '../components/Modal'
 import { getMood } from '../data/moods'
-import { sampleEntries } from '../data/sampleData'
+import { api } from '../services/api'
+import { useAsync } from '../hooks/useAsync'
 import { formatLong } from '../utils/dates'
 
 function DiaryEntryView() {
   const { id } = useParams()
   const navigate = useNavigate()
+
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
-  const entry = sampleEntries.find((item) => item.id === Number(id))
+  const { data, status, error, reload } = useAsync(
+    () => api.get(`/entries/${encodeURIComponent(id)}`),
+    [id]
+  )
 
-  if (!entry) {
-    return (
-      <EmptyState
-        emoji="🔍"
-        title="Entry not found"
-        text="This page may have been deleted, or the link is not right."
-        actionLabel="Back to my diary"
-        onAction={() => navigate('/diary')}
-      />
-    )
+  if (status === 'error') {
+    if (error.status === 404) {
+      return (
+        <EmptyState
+          emoji="🔍"
+          title="Entry not found"
+          text="This entry may have been deleted, or the link is not right."
+          actionLabel="Back to my diary"
+          onAction={() => navigate('/diary')}
+        />
+      )
+    }
+    return <ErrorState error={error} onRetry={reload} />
   }
 
-  const mood = getMood(entry.mood)
-  const text = entry.content ?? entry.excerpt
+  if (data === null) return <LoadingState />
 
-  function handleDelete() {
-    // Phase 5 : on enverra ici une requête de suppression au backend
-    console.log('Entry to delete:', entry.id)
-    setConfirmingDelete(false)
-    navigate('/diary')
+  const entry = data.entry
+  const mood = getMood(entry.mood)
+
+  async function handleDelete() {
+    setDeleting(true)
+    setDeleteError('')
+
+    try {
+      await api.delete(`/entries/${entry.id}`)
+      navigate('/diary', { replace: true })
+    } catch (err) {
+      setDeleteError(err.message)
+      setDeleting(false)
+    }
   }
 
   return (
@@ -59,14 +79,7 @@ function DiaryEntryView() {
           <span className="badge badge-category">{entry.category}</span>
         </div>
 
-        <div className="entry-content">{text}</div>
-
-        {entry.hasPhoto && (
-          <p className="entry-photo-note">
-            <Camera size={16} /> This entry has photos. They will appear here once the app is
-            connected to the backend.
-          </p>
-        )}
+        <div className="entry-content">{entry.content || 'Nothing written yet...'}</div>
 
         {entry.tags.length > 0 && (
           <div className="entry-tags">
@@ -91,20 +104,25 @@ function DiaryEntryView() {
       </article>
 
       {confirmingDelete && (
-        <Modal title="Delete this entry?" onClose={() => setConfirmingDelete(false)}>
-          <p>
-            “{entry.title}” will be gone for good. This cannot be undone.
-          </p>
+        <Modal title="Delete this entry?" onClose={() => !deleting && setConfirmingDelete(false)}>
+          <p>“{entry.title}” will be gone for good. This cannot be undone.</p>
+          {deleteError && <p className="field-error">{deleteError}</p>}
           <div className="editor-actions">
             <button
               type="button"
               className="btn btn-link-ghost"
               onClick={() => setConfirmingDelete(false)}
+              disabled={deleting}
             >
               Keep it
             </button>
-            <button type="button" className="btn btn-primary" onClick={handleDelete}>
-              Yes, delete
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting...' : 'Yes, delete'}
             </button>
           </div>
         </Modal>
