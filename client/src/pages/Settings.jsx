@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react'
-import { useAuth } from '../context/auth-context'
 import {
   UserRound,
   Palette,
@@ -14,17 +13,13 @@ import {
 } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import Modal from '../components/Modal'
-import { THEMES, getSavedTheme, applyTheme, saveTheme } from '../utils/theme'
-import {
-  sampleEntries,
-  sampleMemoryBox,
-  sampleAlbums,
-  sampleMoodLog,
-  sampleLetters,
-} from '../data/sampleData'
+import { useAuth } from '../context/auth-context'
+import { api, downloadFile } from '../services/api'
+import { THEMES, applyTheme, saveTheme } from '../utils/theme'
 import { todayISO } from '../utils/dates'
 
-const AVATAR_MAX = 2 * 1024 * 1024 // 2 Mo
+const AVATAR_MAX = 2 * 1024 * 1024 // 2 Mo, comme le serveur
+const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
 /* ---------- Cadre commun à chaque section ---------- */
 function SettingsSection({ icon: Icon, title, description, children }) {
@@ -46,75 +41,105 @@ function SettingsSection({ icon: Icon, title, description, children }) {
 
 /* ---------- Profil ---------- */
 function ProfileSection() {
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const fileInput = useRef(null)
 
-    const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState({
     displayName: user.displayName,
     username: user.username,
     email: user.email,
     bio: user.bio,
   })
-  const [avatar, setAvatar] = useState(null)
   const [errors, setErrors] = useState({})
+  const [formError, setFormError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const [brokenUrl, setBrokenUrl] = useState(null)
+  const [avatarBusy, setAvatarBusy] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
 
   function update(field, value) {
-    setProfile({ ...profile, [field]: value })
+    setProfile((previous) => ({ ...previous, [field]: value }))
     setSaved(false)
   }
 
-  function handleAvatar(event) {
+  async function handleAvatar(event) {
     const file = event.target.files[0]
     event.target.value = ''
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setErrors((previous) => ({ ...previous, avatar: 'Please choose an image file.' }))
+    // Ces contrôles ne sont qu'un confort : le serveur revérifie le VRAI type du fichier
+    if (!AVATAR_TYPES.includes(file.type)) {
+      setAvatarError('Only JPEG, PNG, WebP or GIF photos are accepted.')
       return
     }
     if (file.size > AVATAR_MAX) {
-      setErrors((previous) => ({ ...previous, avatar: 'That photo is too big (2 MB max).' }))
+      setAvatarError('That photo is too big (2 MB max).')
       return
     }
 
-    if (avatar) URL.revokeObjectURL(avatar.url)
-    setAvatar({ file, url: URL.createObjectURL(file) })
-    setErrors((previous) => ({ ...previous, avatar: '' }))
-    setSaved(false)
+    setAvatarBusy(true)
+    setAvatarError('')
+
+    try {
+      const form = new FormData()
+      form.append('avatar', file)
+      const data = await api.post('/account/avatar', form)
+      updateUser(data.user)
+    } catch (error) {
+      setAvatarError(error.fields?.avatar ?? error.message)
+    } finally {
+      setAvatarBusy(false)
+    }
   }
 
-  function removeAvatar() {
-    if (avatar) URL.revokeObjectURL(avatar.url)
-    setAvatar(null)
-    setSaved(false)
+  async function removeAvatar() {
+    setAvatarBusy(true)
+    setAvatarError('')
+
+    try {
+      const data = await api.delete('/account/avatar')
+      updateUser(data.user)
+    } catch (error) {
+      setAvatarError(error.message)
+    } finally {
+      setAvatarBusy(false)
+    }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (busy) return
 
-    const name = profile.displayName.trim()
-    const username = profile.username.trim().toLowerCase()
-    const email = profile.email.trim()
-    const newErrors = {}
+    setErrors({})
+    setFormError('')
+    setSaved(false)
+    setBusy(true)
 
-    if (!name) newErrors.displayName = 'Tell me what to call you.'
-    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-      newErrors.username = '3 to 20 characters: letters, numbers and underscores only.'
+    try {
+      const data = await api.put('/account/profile', profile)
+      updateUser(data.user)
+
+      // On affiche ce que le serveur a vraiment enregistré (nom en minuscules, espaces retirés...)
+      setProfile({
+        displayName: data.user.displayName,
+        username: data.user.username,
+        email: data.user.email,
+        bio: data.user.bio,
+      })
+      setSaved(true)
+    } catch (error) {
+      const fields = error.fields ?? {}
+      setErrors(fields)
+      setFormError(Object.keys(fields).length > 0 ? '' : error.message)
+    } finally {
+      setBusy(false)
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = 'Enter a valid email address.'
-    }
-
-    setErrors(newErrors)
-    if (Object.keys(newErrors).length > 0) return
-
-    setProfile({ ...profile, displayName: name, username, email })
-    setSaved(true)
-    // Phase 5 : on enverra ces données (et l'avatar) au backend
   }
 
-  const initial = profile.displayName.trim().charAt(0).toUpperCase() || '🌸'
+  const initial = user.displayName.trim().charAt(0).toUpperCase() || '🌸'
+  const showImage = user.avatarUrl && brokenUrl !== user.avatarUrl
 
   return (
     <SettingsSection
@@ -122,29 +147,55 @@ function ProfileSection() {
       title="Profile"
       description="How you appear in your little corner."
     >
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="avatar-row">
-          <div className="avatar">
-            {avatar ? <img src={avatar.url} alt="Your profile" /> : <span>{initial}</span>}
-          </div>
+      <div className="avatar-row">
+        <div className="avatar">
+          {showImage ? (
+            <img
+              src={user.avatarUrl}
+              alt="Your profile"
+              onError={() => setBrokenUrl(user.avatarUrl)}
+            />
+          ) : (
+            <span>{initial}</span>
+          )}
+        </div>
 
-          <div className="avatar-actions">
+        <div className="avatar-actions">
+          <button
+            type="button"
+            className="btn btn-secondary btn-icon"
+            onClick={() => fileInput.current.click()}
+            disabled={avatarBusy}
+          >
+            <Camera size={16} /> {avatarBusy ? 'Uploading...' : user.avatarUrl ? 'Change photo' : 'Add a photo'}
+          </button>
+          {user.avatarUrl && (
             <button
               type="button"
-              className="btn btn-secondary btn-icon"
-              onClick={() => fileInput.current.click()}
+              className="btn btn-link-ghost btn-icon"
+              onClick={removeAvatar}
+              disabled={avatarBusy}
             >
-              <Camera size={16} /> {avatar ? 'Change photo' : 'Add a photo'}
+              <Trash2 size={16} /> Remove
             </button>
-            {avatar && (
-              <button type="button" className="btn btn-link-ghost btn-icon" onClick={removeAvatar}>
-                <Trash2 size={16} /> Remove
-              </button>
-            )}
-            <input ref={fileInput} type="file" accept="image/*" hidden onChange={handleAvatar} />
-          </div>
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            hidden
+            onChange={handleAvatar}
+          />
         </div>
-        {errors.avatar && <p className="field-error">{errors.avatar}</p>}
+      </div>
+      {avatarError && <p className="field-error">{avatarError}</p>}
+
+      <form onSubmit={handleSubmit} noValidate>
+        {formError && (
+          <p className="auth-error" role="alert">
+            {formError}
+          </p>
+        )}
 
         <div className="field-row settings-fields">
           <div className="field">
@@ -196,11 +247,12 @@ function ProfileSection() {
             onChange={(event) => update('bio', event.target.value)}
           />
           <span className="word-count settings-count">{profile.bio.length}/160</span>
+          {errors.bio && <p className="field-error">{errors.bio}</p>}
         </div>
 
         <div className="settings-actions">
-          <button type="submit" className="btn btn-primary">
-            Save profile
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? 'Saving...' : 'Save profile'}
           </button>
           {saved && (
             <span className="saved-message handwritten">
@@ -215,28 +267,45 @@ function ProfileSection() {
 
 /* ---------- Thème ---------- */
 function ThemeSection() {
-  const [theme, setTheme] = useState(getSavedTheme)
+  const { user, updateUser } = useAuth()
+  const [selected, setSelected] = useState(user.theme)
+  const [error, setError] = useState('')
 
-  function chooseTheme(id) {
-    setTheme(id)
+  async function chooseTheme(id) {
+    if (id === selected) return
+
+    const previous = selected
+    setSelected(id)
+    setError('')
     applyTheme(id)
     saveTheme(id)
+
+    try {
+      const data = await api.put('/account/theme', { theme: id })
+      updateUser(data.user)
+    } catch (err) {
+      // Le serveur n'a pas enregistré : on revient à l'ancien thème
+      setSelected(previous)
+      applyTheme(previous)
+      saveTheme(previous)
+      setError(err.message)
+    }
   }
 
   return (
     <SettingsSection
       icon={Palette}
       title="Theme"
-      description="Pick the colors that feel like you. It applies instantly."
+      description="Pick the colors that feel like you. It follows you on every device."
     >
       <div className="theme-grid">
         {THEMES.map((item) => (
           <button
             key={item.id}
             type="button"
-            className={theme === item.id ? 'theme-option selected' : 'theme-option'}
+            className={selected === item.id ? 'theme-option selected' : 'theme-option'}
             onClick={() => chooseTheme(item.id)}
-            aria-pressed={theme === item.id}
+            aria-pressed={selected === item.id}
           >
             <span className="theme-swatches">
               {item.colors.map((color) => (
@@ -244,10 +313,11 @@ function ThemeSection() {
               ))}
             </span>
             <span className="theme-name">{item.name}</span>
-            {theme === item.id && <Check size={16} />}
+            {selected === item.id && <Check size={16} />}
           </button>
         ))}
       </div>
+      {error && <p className="field-error">{error}</p>}
     </SettingsSection>
   )
 }
@@ -259,7 +329,9 @@ function PasswordSection() {
   const [confirm, setConfirm] = useState('')
   const [show, setShow] = useState(false)
   const [errors, setErrors] = useState({})
+  const [formError, setFormError] = useState('')
   const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const rules = [
     { ok: next.length >= 8, label: 'At least 8 characters' },
@@ -267,24 +339,35 @@ function PasswordSection() {
     { ok: next !== '' && next !== current, label: 'Different from your current password' },
   ]
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (busy) return
 
     const newErrors = {}
-    if (!current) newErrors.current = 'Enter your current password.'
-    if (!rules.every((rule) => rule.ok)) newErrors.next = 'Your new password needs to follow the rules.'
+    if (!current) newErrors.currentPassword = 'Enter your current password.'
+    if (!rules.every((rule) => rule.ok)) newErrors.newPassword = 'Your new password needs to follow the rules.'
     if (confirm !== next) newErrors.confirm = 'The two passwords do not match.'
 
     setErrors(newErrors)
+    setFormError('')
     setDone(false)
     if (Object.keys(newErrors).length > 0) return
 
-    // Phase 4 : le backend vérifiera l'ancien mot de passe et enregistrera
-    // le nouveau sous forme HACHÉE (bcrypt). On ne le garde jamais en clair.
-    setCurrent('')
-    setNext('')
-    setConfirm('')
-    setDone(true)
+    setBusy(true)
+
+    try {
+      await api.put('/account/password', { currentPassword: current, newPassword: next })
+      setCurrent('')
+      setNext('')
+      setConfirm('')
+      setDone(true)
+    } catch (error) {
+      const fields = error.fields ?? {}
+      setErrors(fields)
+      setFormError(Object.keys(fields).length > 0 ? '' : error.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const inputType = show ? 'text' : 'password'
@@ -296,6 +379,12 @@ function PasswordSection() {
       description="Keep your diary safe with a strong password."
     >
       <form onSubmit={handleSubmit} noValidate>
+        {formError && (
+          <p className="auth-error" role="alert">
+            {formError}
+          </p>
+        )}
+
         <div className="field">
           <label htmlFor="current-password">Current password</label>
           <input
@@ -305,7 +394,7 @@ function PasswordSection() {
             value={current}
             onChange={(event) => setCurrent(event.target.value)}
           />
-          {errors.current && <p className="field-error">{errors.current}</p>}
+          {errors.currentPassword && <p className="field-error">{errors.currentPassword}</p>}
         </div>
 
         <div className="field">
@@ -317,7 +406,7 @@ function PasswordSection() {
             value={next}
             onChange={(event) => setNext(event.target.value)}
           />
-          {errors.next && <p className="field-error">{errors.next}</p>}
+          {errors.newPassword && <p className="field-error">{errors.newPassword}</p>}
 
           <ul className="password-rules">
             {rules.map((rule) => (
@@ -341,15 +430,15 @@ function PasswordSection() {
         </div>
 
         <div className="settings-actions">
-          <button type="submit" className="btn btn-primary">
-            Update password
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? 'Updating...' : 'Update password'}
           </button>
           <button type="button" className="btn btn-link-ghost btn-icon" onClick={() => setShow(!show)}>
             {show ? <EyeOff size={16} /> : <Eye size={16} />} {show ? 'Hide' : 'Show'} passwords
           </button>
           {done && (
             <span className="saved-message handwritten">
-              <Check size={18} /> password updated (demo)
+              <Check size={18} /> password updated!
             </span>
           )}
         </div>
@@ -359,45 +448,24 @@ function PasswordSection() {
 }
 
 /* ---------- Export des données ---------- */
-function downloadJSON(data, filename) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 function DataSection() {
-  const [exported, setExported] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleExport() {
-    const today = todayISO()
+  async function handleExport() {
+    setBusy(true)
+    setDone(false)
+    setError('')
 
-    const data = {
-      exportedOn: today,
-      entries: sampleEntries,
-      memories: sampleMemoryBox.map((memory) => ({
-        id: memory.id,
-        caption: memory.caption,
-        date: memory.date,
-        tags: memory.tags,
-        albumId: memory.albumId,
-      })),
-      albums: sampleAlbums,
-      moods: sampleMoodLog,
-      // Une lettre encore verrouillée garde son contenu secret, même dans l'export
-      letters: sampleLetters.map((letter) => ({
-        ...letter,
-        body: letter.openOn > today ? null : letter.body,
-      })),
+    try {
+      await downloadFile('/account/export', `life-archive-export-${todayISO()}.json`)
+      setDone(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
     }
-
-    downloadJSON(data, `life-archive-export-${today}.json`)
-    setExported(true)
   }
 
   return (
@@ -411,15 +479,21 @@ function DataSection() {
         JSON file. Photos are not included yet. Letters still sealed stay sealed.
       </p>
       <div className="settings-actions">
-        <button type="button" className="btn btn-secondary btn-icon" onClick={handleExport}>
-          <Download size={16} /> Export my data
+        <button
+          type="button"
+          className="btn btn-secondary btn-icon"
+          onClick={handleExport}
+          disabled={busy}
+        >
+          <Download size={16} /> {busy ? 'Preparing...' : 'Export my data'}
         </button>
-        {exported && (
+        {done && (
           <span className="saved-message handwritten">
             <Check size={18} /> downloaded!
           </span>
         )}
       </div>
+      {error && <p className="field-error">{error}</p>}
     </SettingsSection>
   )
 }
@@ -476,6 +550,92 @@ function LogoutSection() {
   )
 }
 
+/* ---------- Supprimer le compte ---------- */
+function DeleteAccountSection() {
+  const { endSession } = useAuth()
+  const [asking, setAsking] = useState(false)
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  function close() {
+    if (busy) return
+    setAsking(false)
+    setPassword('')
+    setError('')
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (busy) return
+
+    if (!password) {
+      setError('Enter your password to confirm.')
+      return
+    }
+
+    setBusy(true)
+    setError('')
+
+    try {
+      await api.post('/account/delete', { password })
+      // Le serveur a tout supprimé et effacé le cookie : on quitte l'application
+      endSession()
+    } catch (err) {
+      setError(err.fields?.password ?? err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <SettingsSection
+      icon={Trash2}
+      title="Delete my account"
+      description="Erase your account and everything in it, for good."
+    >
+      <p>
+        Your entries, moods, memories, photos, letters and profile will be permanently deleted. We
+        cannot bring them back. You may want to export your data first.
+      </p>
+      <div className="settings-actions">
+        <button type="button" className="btn btn-secondary btn-icon" onClick={() => setAsking(true)}>
+          <Trash2 size={16} /> Delete my account
+        </button>
+      </div>
+
+      {asking && (
+        <Modal title="Delete your account?" onClose={close}>
+          <form onSubmit={handleSubmit} noValidate>
+            <p>Everything will be erased for good. Type your password to confirm.</p>
+
+            <div className="field">
+              <label htmlFor="delete-password">Password</label>
+              <input
+                id="delete-password"
+                type="password"
+                autoComplete="current-password"
+                autoFocus
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+              {error && <p className="field-error">{error}</p>}
+            </div>
+
+            <div className="editor-actions">
+              <button type="button" className="btn btn-link-ghost" onClick={close} disabled={busy}>
+                Keep my account
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                {busy ? 'Deleting...' : 'Delete everything'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </SettingsSection>
+  )
+}
+
 /* ---------- La page ---------- */
 function Settings() {
   return (
@@ -488,6 +648,7 @@ function Settings() {
         <PasswordSection />
         <DataSection />
         <LogoutSection />
+        <DeleteAccountSection />
       </div>
     </>
   )

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, ApiError, setUnauthorizedHandler } from '../services/api'
+import { applyTheme, saveTheme } from '../utils/theme'
 import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }) {
@@ -37,6 +38,20 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null)
   }, [])
 
+  // Le thème du compte l'emporte : il te suit d'un appareil à l'autre
+  const theme = user?.theme
+  useEffect(() => {
+    if (theme) {
+      applyTheme(theme)
+      saveTheme(theme)
+    }
+  }, [theme])
+
+  const endSession = useCallback(() => {
+    setLoggedOut(true)
+    setUser(null)
+  }, [])
+
   const login = useCallback(async (identifier, password) => {
     const data = await api.post('/auth/login', { identifier, password })
     setLoggedOut(false)
@@ -52,13 +67,22 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     // Si le serveur ne répond pas, l'erreur remonte : on ne fait pas semblant d'être déconnectée
     await api.post('/auth/logout')
-    setLoggedOut(true)
-    setUser(null)
-  }, [])
+    endSession()
+  }, [endSession])
 
   const value = useMemo(
-    () => ({ user, status, loggedOut, login, register, logout, retry: loadSession }),
-    [user, status, loggedOut, login, register, logout, loadSession]
+    () => ({
+      user,
+      status,
+      loggedOut,
+      login,
+      register,
+      logout,
+      endSession,
+      updateUser: setUser,
+      retry: loadSession,
+    }),
+    [user, status, loggedOut, login, register, logout, endSession, loadSession]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

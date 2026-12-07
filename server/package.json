@@ -13,7 +13,8 @@
     "test:moods": "node --env-file=.env src/tests/moods-flow.js",
     "test:letters": "node --env-file=.env src/tests/letters-flow.js",
     "test:memories": "node --env-file=.env src/tests/memories-flow.js",
-    "dev:once": "node --env-file=.env src/app.js"
+    "dev:once": "node --env-file=.env src/app.js",
+    "test:account": "node --env-file=.env src/tests/account-flow.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

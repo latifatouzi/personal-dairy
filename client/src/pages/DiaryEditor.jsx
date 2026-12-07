@@ -3,14 +3,15 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Save, Send } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import EmptyState from '../components/EmptyState'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import MoodPicker from '../components/MoodPicker'
 import TagInput from '../components/TagInput'
-import PhotoUploader from '../components/PhotoUploader'
 import { CATEGORIES } from '../data/categories'
-import { sampleEntries } from '../data/sampleData'
+import { api } from '../services/api'
+import { useAsync } from '../hooks/useAsync'
 import { todayISO } from '../utils/dates'
 
-/* ---------- Le formulaire (création si entry = null, sinon modification) ---------- */
 function EntryForm({ entry }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -19,11 +20,10 @@ function EntryForm({ entry }) {
   const wasPublished = isEditing && !entry.isDraft
   const backTo = isEditing ? `/diary/${entry.id}` : '/diary'
 
-  // Date proposée à la création : celle de l'adresse (?date=...) si elle est valide
   const dateParam = searchParams.get('date')
   const dateFromUrl = /^\d{4}-\d{2}-\d{2}$/.test(dateParam || '') ? dateParam : todayISO()
 
-  const initialContent = entry ? (entry.content ?? entry.excerpt) : ''
+  const initialContent = entry ? entry.content : ''
 
   const [title, setTitle] = useState(entry ? entry.title : '')
   const [date, setDate] = useState(entry ? entry.date : dateFromUrl)
@@ -31,22 +31,21 @@ function EntryForm({ entry }) {
   const [category, setCategory] = useState(entry ? entry.category : CATEGORIES[0])
   const [tags, setTags] = useState(entry ? entry.tags : [])
   const [content, setContent] = useState(initialContent)
-  const [photos, setPhotos] = useState([])
   const [errors, setErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const trimmed = content.trim()
   const wordCount = trimmed === '' ? 0 : trimmed.split(/\s+/).length
 
-  // Y a-t-il quelque chose à perdre si on quitte la page ?
   const isDirty = isEditing
     ? title !== entry.title ||
       date !== entry.date ||
       mood !== entry.mood ||
       category !== entry.category ||
       content !== initialContent ||
-      tags.join(',') !== entry.tags.join(',') ||
-      photos.length > 0
-    : Boolean(title || trimmed || tags.length > 0 || photos.length > 0)
+      tags.join(',') !== entry.tags.join(',')
+    : Boolean(title || trimmed || tags.length > 0)
 
   function validate(isDraft) {
     const newErrors = {}
@@ -56,27 +55,31 @@ function EntryForm({ entry }) {
     if (!isDraft && !trimmed) newErrors.content = 'Write a few words before publishing.'
 
     setErrors(newErrors)
+    setFormError('')
     return Object.keys(newErrors).length === 0
   }
 
-  function save(isDraft) {
-    if (!validate(isDraft)) return
+  async function save(isDraft) {
+    if (busy || !validate(isDraft)) return
 
-    const payload = {
-      id: isEditing ? entry.id : undefined,
-      title: title.trim(),
-      date,
-      mood,
-      category,
-      tags,
-      content,
-      photoCount: photos.length,
-      isDraft,
+    setBusy(true)
+
+    const payload = { title: title.trim(), date, mood, category, tags, content, isDraft }
+
+    try {
+      const data = isEditing
+        ? await api.put(`/entries/${entry.id}`, payload)
+        : await api.post('/entries', payload)
+
+      navigate(`/diary/${data.entry.id}`, { replace: true })
+    } catch (error) {
+      const fields = error.fields ?? {}
+      setErrors(fields)
+      setFormError(
+        Object.keys(fields).length > 0 ? 'Please check the highlighted fields.' : error.message
+      )
+      setBusy(false)
     }
-
-    // Temporaire : en Phase 5, cet objet sera envoyé au backend.
-    console.log(isEditing ? 'Entry ready to update:' : 'Entry ready to save:', payload)
-    navigate(backTo)
   }
 
   function handleSubmit(event) {
@@ -100,6 +103,12 @@ function EntryForm({ entry }) {
 
       <form className="notebook" onSubmit={handleSubmit} noValidate>
         <div className="notebook-body">
+          {formError && (
+            <p className="auth-error" role="alert">
+              {formError}
+            </p>
+          )}
+
           <div className="field">
             <label htmlFor="title">Title</label>
             <input
@@ -140,12 +149,14 @@ function EntryForm({ entry }) {
                   </option>
                 ))}
               </select>
+              {errors.category && <p className="field-error">{errors.category}</p>}
             </div>
           </div>
 
           <div className="field">
             <label>How are you feeling?</label>
             <MoodPicker value={mood} onChange={setMood} />
+            {errors.mood && <p className="field-error">{errors.mood}</p>}
           </div>
 
           <div className="field">
@@ -169,31 +180,27 @@ function EntryForm({ entry }) {
           <div className="field">
             <label>Tags</label>
             <TagInput tags={tags} onChange={setTags} />
-          </div>
-
-          <div className="field">
-            <label>Photos</label>
-            {isEditing && entry.hasPhoto && (
-              <p className="memory-pick-hint">
-                This entry already has photos. Managing them comes with the backend.
-              </p>
-            )}
-            <PhotoUploader photos={photos} onChange={setPhotos} />
+            {errors.tags && <p className="field-error">{errors.tags}</p>}
           </div>
 
           <div className="editor-actions">
-            <button type="button" className="btn btn-link-ghost" onClick={handleCancel}>
+            <button type="button" className="btn btn-link-ghost" onClick={handleCancel} disabled={busy}>
               Cancel
             </button>
 
             {!wasPublished && (
-              <button type="button" className="btn btn-secondary btn-icon" onClick={() => save(true)}>
-                <Save size={16} /> Save draft
+              <button
+                type="button"
+                className="btn btn-secondary btn-icon"
+                onClick={() => save(true)}
+                disabled={busy}
+              >
+                <Save size={16} /> {busy ? 'Saving...' : 'Save draft'}
               </button>
             )}
 
-            <button type="submit" className="btn btn-primary btn-icon">
-              <Send size={16} /> {wasPublished ? 'Save changes' : 'Publish'}
+            <button type="submit" className="btn btn-primary btn-icon" disabled={busy}>
+              <Send size={16} /> {busy ? 'Saving...' : wasPublished ? 'Save changes' : 'Publish'}
             </button>
           </div>
         </div>
@@ -202,30 +209,33 @@ function EntryForm({ entry }) {
   )
 }
 
-/* ---------- La page : retrouve l'entrée à modifier (s'il y en a une) ---------- */
 function DiaryEditor() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  if (!id) {
-    return <EntryForm entry={null} />
+  const { data, status, error, reload } = useAsync(
+    () => (id ? api.get(`/entries/${encodeURIComponent(id)}`) : Promise.resolve(null)),
+    [id]
+  )
+
+  if (status === 'error') {
+    if (error.status === 404) {
+      return (
+        <EmptyState
+          emoji="🔍"
+          title="Entry not found"
+          text="This entry may have been deleted, or the link is not right."
+          actionLabel="Back to my diary"
+          onAction={() => navigate('/diary')}
+        />
+      )
+    }
+    return <ErrorState error={error} onRetry={reload} />
   }
 
-  const entry = sampleEntries.find((item) => item.id === Number(id))
+  if (status === 'loading' && data === null) return <LoadingState />
 
-  if (!entry) {
-    return (
-      <EmptyState
-        emoji="🔍"
-        title="Entry not found"
-        text="This entry may have been deleted, or the link is not right."
-        actionLabel="Back to my diary"
-        onAction={() => navigate('/diary')}
-      />
-    )
-  }
-
-  return <EntryForm key={entry.id} entry={entry} />
+  return <EntryForm key={id ?? 'new'} entry={data ? data.entry : null} />
 }
 
 export default DiaryEditor

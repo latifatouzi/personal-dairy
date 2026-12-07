@@ -5,14 +5,12 @@ import { useAsync } from '../hooks/useAsync'
 import { formatLong } from '../utils/dates'
 
 function LetterReaderModal({ letter, onClose, onOpened }) {
-  // La lettre renvoyée par le serveur quand on vient de briser le sceau
   const [justOpened, setJustOpened] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const alreadyOpened = letter.status === 'opened'
 
-  // Une lettre déjà ouverte : on va chercher son texte (la liste n'en contient jamais)
   const loaded = useAsync(
     () => (alreadyOpened ? api.get(`/letters/${letter.id}`) : Promise.resolve(null)),
     [letter.id, alreadyOpened]

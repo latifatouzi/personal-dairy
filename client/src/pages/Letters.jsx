@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import EmptyState from '../components/EmptyState'
-import Modal from '../components/Modal'
+import LoadingState from '../components/LoadingState'
+import ErrorState from '../components/ErrorState'
 import LetterFormModal from '../components/LetterFormModal'
-import { sampleLetters } from '../data/sampleData'
+import LetterReaderModal from '../components/LetterReaderModal'
+import { api } from '../services/api'
+import { useAsync } from '../hooks/useAsync'
 import { todayISO, formatLong, daysUntil } from '../utils/dates'
 
 const TABS = [
@@ -17,62 +20,52 @@ const TABS = [
 const STATUS_RANK = { ready: 0, locked: 1, opened: 2 }
 const STATUS_ICON = { locked: '🔒', ready: '💌', opened: '📭' }
 
-// Une lettre est verrouillée tant que sa date d'ouverture n'est pas arrivée
-function getStatus(letter, today) {
-  if (letter.openOn > today) return 'locked'
-  return letter.openedAt ? 'opened' : 'ready'
-}
-
 function Letters() {
   const today = todayISO()
 
-  const [letters, setLetters] = useState(sampleLetters)
   const [tab, setTab] = useState('all')
   const [showForm, setShowForm] = useState(false)
   const [readingId, setReadingId] = useState(null)
+  const [notice, setNotice] = useState('')
 
-  // ----- Valeurs calculées -----
-  const withStatus = letters.map((letter) => ({
-    ...letter,
-    status: getStatus(letter, today),
-  }))
+  const { data, status, error, reload } = useAsync(() => api.get('/letters'), [])
 
-  const visibleLetters = withStatus
+  const letters = data?.letters ?? []
+
+  const visibleLetters = letters
     .filter((letter) => tab === 'all' || letter.status === tab)
     .sort(
       (a, b) =>
         STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.openOn.localeCompare(b.openOn)
     )
 
-  const reading = withStatus.find((letter) => letter.id === readingId)
+  const reading = letters.find((letter) => letter.id === readingId)
 
   function countOf(tabId) {
-    if (tabId === 'all') return withStatus.length
-    return withStatus.filter((letter) => letter.status === tabId).length
+    if (tabId === 'all') return letters.length
+    return letters.filter((letter) => letter.status === tabId).length
   }
 
-  // ----- Actions -----
-  function addLetter(letter) {
-    setLetters([letter, ...letters])
-    setShowForm(false)
-  }
-
-  function openLetter(id) {
-    setLetters(
-      letters.map((letter) => (letter.id === id ? { ...letter, openedAt: today } : letter))
-    )
-  }
-
-  function deleteLetter(letter) {
+  async function deleteLetter(letter) {
     if (!window.confirm('Delete this letter? This cannot be undone.')) return
 
-    setLetters(letters.filter((item) => item.id !== letter.id))
-    if (readingId === letter.id) setReadingId(null)
+    setNotice('')
+
+    try {
+      await api.delete(`/letters/${letter.id}`)
+      if (readingId === letter.id) setReadingId(null)
+      reload()
+    } catch (err) {
+      setNotice(err.message)
+    }
   }
 
-  // ----- Contenu de la liste -----
   let list
-  if (letters.length === 0) {
+  if (status === 'error') {
+    list = <ErrorState error={error} onRetry={reload} />
+  } else if (data === null) {
+    list = <LoadingState />
+  } else if (letters.length === 0) {
     list = (
       <EmptyState
         emoji="💌"
@@ -92,7 +85,7 @@ function Letters() {
     )
   } else {
     list = (
-      <div className="letter-list">
+      <div className={status === 'loading' ? 'letter-list is-refreshing' : 'letter-list'}>
         {visibleLetters.map((letter) => {
           const days = daysUntil(letter.openOn, today)
 
@@ -177,41 +170,33 @@ function Letters() {
             className={tab === item.id ? 'album-tab active' : 'album-tab'}
             onClick={() => setTab(item.id)}
           >
-            {item.label} ({countOf(item.id)})
+            {item.label}
+            {data !== null && ` (${countOf(item.id)})`}
           </button>
         ))}
       </section>
 
+      {notice && <p className="settings-notice">{notice}</p>}
+
       {list}
 
-      {/* ----- Écrire une lettre ----- */}
-      {showForm && <LetterFormModal onSave={addLetter} onClose={() => setShowForm(false)} />}
+      {showForm && (
+        <LetterFormModal
+          onCreated={() => {
+            setShowForm(false)
+            reload()
+          }}
+          onClose={() => setShowForm(false)}
+        />
+      )}
 
-      {/* ----- Lire une lettre (jamais pour une lettre verrouillée) ----- */}
       {reading && reading.status !== 'locked' && (
-        <Modal title={reading.title} onClose={() => setReadingId(null)}>
-          {reading.openedAt ? (
-            <>
-              <p className="letter-meta">
-                Written on {formatLong(reading.writtenOn)} · Opened on{' '}
-                {formatLong(reading.openedAt)}
-              </p>
-              <div className="letter-read">{reading.body}</div>
-            </>
-          ) : (
-            <div className="letter-seal">
-              <div className="seal" aria-hidden="true">
-                💌
-              </div>
-              <p className="handwritten">
-                This letter has been waiting since {formatLong(reading.writtenOn)}.
-              </p>
-              <button type="button" className="btn btn-primary" onClick={() => openLetter(reading.id)}>
-                Break the seal
-              </button>
-            </div>
-          )}
-        </Modal>
+        <LetterReaderModal
+          key={reading.id}
+          letter={reading}
+          onClose={() => setReadingId(null)}
+          onOpened={reload}
+        />
       )}
     </>
   )

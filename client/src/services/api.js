@@ -78,3 +78,37 @@ export const api = {
   put: (path, body) => request('PUT', path, { body }),
   delete: (path) => request('DELETE', path),
 }
+// Télécharge un fichier produit par l'API (l'export de tes données)
+export async function downloadFile(path, filename) {
+  let response
+  try {
+    response = await fetch(`${BASE}${path}`, { credentials: 'same-origin' })
+  } catch {
+    throw new ApiError("Can't reach the server. Is it running?", 0)
+  }
+
+  if (!response.ok) {
+    let data = null
+    try {
+      data = await response.json()
+    } catch {
+      // réponse qui n'est pas du JSON : on garde null
+    }
+
+    if (response.status === 401 && unauthorizedHandler) unauthorizedHandler()
+    throw new ApiError(data?.error ?? 'Something went wrong.', response.status)
+  }
+
+  // Le fichier arrive en mémoire, puis un lien invisible déclenche l'enregistrement
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

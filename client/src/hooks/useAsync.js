@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Charge des données au bon moment et suit leur état : loading, ready ou error.
-// `load` retourne une promesse (un appel à l'API). `deps` : ce qui doit relancer le chargement.
 export function useAsync(load, deps) {
   const [state, setState] = useState({ status: 'loading', data: null, error: null })
   const [reloadKey, setReloadKey] = useState(0)
@@ -9,7 +7,6 @@ export function useAsync(load, deps) {
   useEffect(() => {
     let cancelled = false
 
-    // On garde les anciennes données à l'écran pendant le rechargement : pas de page qui clignote
     setState((previous) => ({ ...previous, status: 'loading', error: null }))
 
     load().then(
@@ -21,7 +18,6 @@ export function useAsync(load, deps) {
       }
     )
 
-    // Si les dépendances changent avant la réponse, la réponse arrivée trop tard est ignorée
     return () => {
       cancelled = true
     }

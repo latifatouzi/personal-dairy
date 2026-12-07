@@ -96,3 +96,23 @@ export function deleteLetter(userId, id) {
 
   return result.changes > 0
 }
+
+// Pour l'export : le texte n'est inclus QUE pour les lettres dont le sceau est brisé
+export function exportLetters(userId) {
+  const today = todayISO()
+
+  const rows = db
+    .prepare(
+      `SELECT id, title, written_on, open_on, opened_at,
+              CASE WHEN open_on <= ? AND opened_at IS NOT NULL THEN body END AS body
+       FROM future_letters
+       WHERE user_id = ?
+       ORDER BY open_on, id`
+    )
+    .all(today, userId)
+
+  return rows.map((row) => {
+    const letter = toLetter(row, today)
+    return { ...letter, body: letter.body ?? null }
+  })
+}

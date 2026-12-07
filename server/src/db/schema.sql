@@ -1,10 +1,4 @@
--- =====================================================
--- LIFE ARCHIVE : schéma SQLite
--- Dates : texte "AAAA-MM-JJ". Horodatages : texte "AAAA-MM-JJ HH:MM:SS" (UTC).
--- Booléens : 0 ou 1.
--- =====================================================
 
--- ---------- Utilisateurs ----------
 CREATE TABLE IF NOT EXISTS users (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   username      TEXT NOT NULL UNIQUE COLLATE NOCASE
@@ -20,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- ---------- Entrées du journal ----------
+
 CREATE TABLE IF NOT EXISTS diary_entries (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL,
@@ -41,7 +35,7 @@ CREATE TABLE IF NOT EXISTS diary_entries (
 CREATE INDEX IF NOT EXISTS idx_entries_user_date
   ON diary_entries (user_id, entry_date DESC);
 
--- ---------- Humeur du jour (Mood Tracker) ----------
+
 CREATE TABLE IF NOT EXISTS moods (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL,
@@ -56,7 +50,7 @@ CREATE TABLE IF NOT EXISTS moods (
   UNIQUE (user_id, mood_date)
 );
 
--- ---------- Tags ----------
+
 CREATE TABLE IF NOT EXISTS tags (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,
@@ -65,7 +59,7 @@ CREATE TABLE IF NOT EXISTS tags (
   UNIQUE (user_id, name)
 );
 
--- ---------- Liaison entrées <-> tags (relation plusieurs-à-plusieurs) ----------
+
 CREATE TABLE IF NOT EXISTS entry_tags (
   entry_id INTEGER NOT NULL,
   tag_id   INTEGER NOT NULL,
@@ -76,7 +70,7 @@ CREATE TABLE IF NOT EXISTS entry_tags (
 
 CREATE INDEX IF NOT EXISTS idx_entry_tags_tag ON entry_tags (tag_id);
 
--- ---------- Albums de souvenirs ----------
+
 CREATE TABLE IF NOT EXISTS memory_albums (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL,
@@ -86,8 +80,6 @@ CREATE TABLE IF NOT EXISTS memory_albums (
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
   UNIQUE (user_id, name)
 );
-
--- ---------- Souvenirs (Memory Box) ----------
 CREATE TABLE IF NOT EXISTS memories (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id     INTEGER NOT NULL,
@@ -106,7 +98,7 @@ CREATE INDEX IF NOT EXISTS idx_memories_user_date
   ON memories (user_id, memory_date DESC);
 CREATE INDEX IF NOT EXISTS idx_memories_album ON memories (album_id);
 
--- ---------- Lettres à ma future moi ----------
+
 CREATE TABLE IF NOT EXISTS future_letters (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL,

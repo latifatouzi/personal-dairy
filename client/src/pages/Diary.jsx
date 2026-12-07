@@ -18,7 +18,6 @@ function Diary() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [newestFirst, setNewestFirst] = useState(true)
 
-  // Ce qu'on envoie vraiment au serveur ('' = pas de filtre)
   const debouncedSearch = useDebounce(search.trim())
   const mood = moodFilter === 'all' ? '' : moodFilter
   const category = categoryFilter === 'all' ? '' : categoryFilter

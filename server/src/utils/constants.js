@@ -17,5 +17,6 @@ export const CATEGORIES = [
   'Dreams & goals',
   'Gratitude',
 ]
+export const THEMES = ['pink', 'lavender', 'peach', 'mint']
 
 export const MAX_TAGS = 8

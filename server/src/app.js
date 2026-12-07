@@ -9,6 +9,7 @@ import moodRoutes from './routes/moods.js'
 import letterRoutes from './routes/letters.js'
 import albumRoutes from './routes/albums.js'
 import memoryRoutes from './routes/memories.js'
+import accountRoutes from './routes/account.js'
 initDatabase()
 
 const app = express()
@@ -32,6 +33,7 @@ app.use('/api/moods', moodRoutes)
 app.use('/api/letters', letterRoutes)
 app.use('/api/albums', albumRoutes)
 app.use('/api/memories', memoryRoutes)
+app.use('/api/account', accountRoutes)
 
 // ----- Route inconnue -----
 app.use((req, res) => {

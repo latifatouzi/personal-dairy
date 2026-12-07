@@ -191,3 +191,33 @@ export function deleteEntry(userId, id) {
 
   return run()
 }
+
+// ----- Export : toutes les entrées avec leur texte complet -----
+export function exportEntries(userId) {
+  const rows = db
+    .prepare('SELECT * FROM diary_entries WHERE user_id = ? ORDER BY entry_date, id')
+    .all(userId)
+
+  const tagRows = db
+    .prepare(
+      `SELECT et.entry_id, t.name
+       FROM entry_tags et
+       JOIN tags t ON t.id = et.tag_id
+       WHERE t.user_id = ?
+       ORDER BY t.name`
+    )
+    .all(userId)
+
+  const tagsByEntry = new Map()
+  for (const row of tagRows) {
+    if (!tagsByEntry.has(row.entry_id)) tagsByEntry.set(row.entry_id, [])
+    tagsByEntry.get(row.entry_id).push(row.name)
+  }
+
+  return rows.map((row) => {
+    const entry = toEntry(row, tagsByEntry.get(row.id) ?? [], { withContent: true })
+    delete entry.excerpt // doublon du texte complet
+    delete entry.hasPhoto // pas encore de photos d'entrées
+    return entry
+  })
+}
